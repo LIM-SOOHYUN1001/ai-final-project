@@ -9,6 +9,7 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+from datetime import datetime
 
 import config
 
@@ -39,7 +40,16 @@ def 정제(행들, 설정):
             continue
 
         try:
-            값 = int(원값)
+            if "~" in 원값:
+                시작, 끝 = (datetime.strptime(시각.strip(), "%H:%M")
+                            for 시각 in 원값.split("~"))
+                경과분 = (끝.hour * 60 + 끝.minute -
+                          시작.hour * 60 - 시작.minute) % (24 * 60)
+                if 경과분 % 60:
+                    raise ValueError("정수 시간으로 표현할 수 없는 구간")
+                값 = 경과분 // 60
+            else:
+                값 = int(원값)
         except ValueError:
             버림["숫자가 아님"] += 1
             continue
