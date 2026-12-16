@@ -13,6 +13,13 @@ from datetime import datetime
 
 import config
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+plt.rcParams["font.family"] = "Malgun Gothic"
+plt.rcParams["axes.unicode_minus"] = False
+
 
 def 읽기(경로):
     """CSV 파일을 읽어 사전 목록으로 돌려준다."""
@@ -128,6 +135,15 @@ def 기간별_비교(남김, 단위):
         결과[기간] = round(합계[기간] / len(날짜들[기간]), 1)
     return 결과
 
+def 그래프_저장(비교, 경로="월별_수면.png"):
+    """기간별 하루 평균 수면시간을 막대그래프 이미지로 저장한다."""
+    plt.figure()
+    plt.bar(list(비교.keys()), list(비교.values()))
+    plt.title("월별 하루 평균 수면시간")
+    plt.ylabel("시간")
+    plt.savefig(경로, dpi=150, bbox_inches="tight")
+    plt.close()
+
 def main():
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
@@ -148,6 +164,9 @@ def main():
         print("\n[%s별 하루 평균 수면시간]" % 단위)
         for 기간, 평균 in 비교.items():
             print("  %-9s %.1f 시간" % (기간, 평균))
+
+        그래프_저장(기간별_비교(남김, "월"))
+    print("\n그래프를 월별_수면.png 로 저장했습니다.")
 
 if __name__ == "__main__":
     main()
